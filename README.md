@@ -4,6 +4,8 @@
 
 # Voxel Viewer
 
+[![Listed on AlsoBuilt](https://img.shields.io/badge/AlsoBuilt-listed-6366f1?style=flat-square)](https://alsobuilt.pages.dev/browser-graphics/voxel-viewer/)
+
 See any 3D print as voxels: each block is the smallest brick of plastic the printer lays down (width from the nozzle, height from the layer height).
 
 Open **STL**, **OBJ**, **3MF** (including multi-colour OrcaSlicer / Bambu Studio projects), or **sliced G-code** (`.gcode`, `.gco`, `.gcode.3mf`) directly in the browser — no backend required.
