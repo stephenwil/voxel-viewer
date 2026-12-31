@@ -4,11 +4,19 @@
 
 # Voxel Viewer
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Try_in_browser-38bdf8?style=flat-square)](https://stephenwil.github.io/voxel-viewer/?demo=gcode)
 [![Listed on AlsoBuilt](https://img.shields.io/badge/AlsoBuilt-listed-6366f1?style=flat-square)](https://alsobuilt.pages.dev/browser-graphics/voxel-viewer/)
 
 See any 3D print as voxels: each block is the smallest brick of plastic the printer lays down (width from the nozzle, height from the layer height).
 
 Open **STL**, **OBJ**, **3MF** (including multi-colour OrcaSlicer / Bambu Studio projects), or **sliced G-code** (`.gcode`, `.gco`, `.gcode.3mf`) directly in the browser — no backend required.
+
+**[Try the live 4-colour G-code demo →](https://stephenwil.github.io/voxel-viewer/?demo=gcode)** (or [try the 3D model demo](https://stephenwil.github.io/voxel-viewer/?demo))
+
+<p align="center">
+  <a href="assets/demo.mp4"><img src="assets/demo.gif" alt="Voxel Viewer demo: 4-colour sliced G-code cross-section, feature colouring, layer marker, exploded layers, and nozzle print-order playback" width="100%"></a>
+  <br><sub>20-second demo (<a href="assets/demo.mp4">MP4</a>) showing the built-in 4-colour sample G-code (<code>?demo=gcode</code>)</sub>
+</p>
 
 ## Features
 
@@ -47,7 +55,8 @@ bun run typecheck  # tsc --noEmit
 
 | Parameter | Description |
 | :--- | :--- |
-| `?demo` | Load the built-in multi-colour demo model. |
+| `?demo` | Load the built-in multi-colour 3D demo model. |
+| `?demo=gcode` | Load the built-in 4-colour sliced archway G-code sample (walls, sparse infill, overhangs, bridge, prime tower). |
 | `?model=<url>` | Fetch and open an `.stl`, `.obj`, `.3mf`, or `.gcode` file from a URL. |
 | `&embed=1` | Hide the sidebar so the 3D canvas fills the frame (for iframes). |
 | `&layer=<N>` | Show layers `1..N` (`0` shows the full model ghosted while heating). |

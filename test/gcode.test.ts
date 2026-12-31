@@ -139,3 +139,24 @@ test('gcodeText reads plain G-code and the G-code inside a .gcode.3mf', () => {
   const empty = zipSync({ '3D/3dmodel.model': strToU8('<model/>') });
   expect(() => gcodeText('a.gcode.3mf', empty.buffer as ArrayBuffer)).toThrow('This file has no sliced G-code inside.');
 });
+
+test('built-in sample multicolor-arch.gcode parses and voxelizes with all key features', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { voxelizeToolpath } = await import('../src/core/gcode-voxels');
+  const text = readFileSync(new URL('../public/samples/multicolor-arch.gcode', import.meta.url), 'utf8');
+  const tp = parseGcode(text);
+  expect(tp.layers.length).toBe(48);
+  expect(tp.colors.length).toBe(4);
+  expect(tp.settings.nozzle).toBeCloseTo(0.4, 6);
+  expect(tp.settings.layerHeight).toBeCloseTo(0.2, 6);
+
+  const feats = new Set<number>();
+  for (let i = 0; i < tp.count; i++) if (tp.printing[i]) feats.add(tp.feature[i]);
+  for (const name of ['Outer wall', 'Inner wall', 'Overhang wall', 'Bottom surface', 'Sparse infill', 'Bridge', 'Internal solid infill', 'Top surface', 'Prime tower']) {
+    expect(feats.has(featureId(name))).toBe(true);
+  }
+
+  const grid = voxelizeToolpath(tp, tp.settings.nozzle ?? 0.4);
+  expect(grid.layers).toBe(48);
+  expect(Object.keys(grid.colors).length).toBe(4);
+});

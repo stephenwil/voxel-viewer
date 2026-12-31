@@ -167,10 +167,23 @@ async function loadFile(file: File): Promise<void> {
   }
 }
 
+const SAMPLE_GCODE_URL = './samples/multicolor-arch.gcode';
+
 async function loadDemo(): Promise<void> {
   showMessage('');
   try {
     await setModel('Demo', demoParts(), null);
+  } catch (error) {
+    if (!isCancel(error)) showMessage(messageOf(error));
+  }
+}
+
+async function loadSampleGcode(): Promise<void> {
+  showMessage('');
+  try {
+    const response = await fetch(SAMPLE_GCODE_URL);
+    if (!response.ok) throw new Error(`Couldn't load the sample G-code (${response.status}).`);
+    await setGcode('multicolor-arch.gcode', await response.arrayBuffer());
   } catch (error) {
     if (!isCancel(error)) showMessage(messageOf(error));
   }
@@ -186,6 +199,7 @@ input('file-input').addEventListener('change', (event) => {
   target.value = '';
 });
 $('btn-demo').addEventListener('click', loadDemo);
+$('btn-demo-gcode').addEventListener('click', loadSampleGcode);
 $('btn-cancel').addEventListener('click', cancelVoxelize);
 $('btn-reset-view').addEventListener('click', resetView);
 $('btn-layer-marker').addEventListener('click', () => layerMarker.setOn(!layerMarker.enabled));
@@ -208,7 +222,7 @@ window.addEventListener('drop', (event) => {
 start();
 renderSizeControls();
 
-// URL options: ?demo, or ?model=<url of an STL/OBJ/3MF/G-code>;
+// URL options: ?demo, ?demo=gcode, or ?model=<url of an STL/OBJ/3MF/G-code>;
 // &spacing=<mm>, &embed=1, &layer=<1-based>, &progress=<0..1>, &onelayer=1, &ghost=1, &marker=1, &faceup=1.
 const urlParams = new URLSearchParams(location.search);
 let wantMarker = urlParams.get('marker') === '1' || urlParams.get('marker') === 'true';
@@ -311,7 +325,8 @@ window.addEventListener('message', (event) => {
       showMessage(messageOf(error));
     }
   } else if (urlParams.has('demo')) {
-    await loadDemo();
+    if (urlParams.get('demo') === 'gcode') await loadSampleGcode();
+    else await loadDemo();
   }
   if (app.grid) {
     const spacing = Number(urlParams.get('spacing'));
@@ -346,7 +361,7 @@ function focusVoxel(ix: number, iy: number, layer: number): boolean {
 
 // Testing hook: drives the page from headless checks.
 const hook = {
-  app, loadFile, loadDemo, applyVoxelSize, setVisibleLayers, setExplode, resetView, inspectAt, selectVoxel,
+  app, loadFile, loadDemo, loadSampleGcode, applyVoxelSize, setVisibleLayers, setExplode, resetView, inspectAt, selectVoxel,
   controls, layerMeshes, setLayerRange, setOneLayer, play, pause, setCut, setSlots, setHiddenMode, exploreState, focusVoxel,
   setColorBy, setFeatures, printPathState, setPlayhead, setShowPath, setCompare, setFaceUp,
   setLayerMarker: (on: boolean) => layerMarker.setOn(on),
