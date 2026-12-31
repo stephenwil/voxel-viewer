@@ -1,0 +1,26 @@
+{
+  "name": "voxel-viewer",
+  "version": "1.0.0",
+  "description": "3D voxel and sliced G-code viewer for multi-colour 3D prints",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 8770",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 8770",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "shot": "node scripts/shot.mjs",
+    "slice": "scripts/slice.sh"
+  },
+  "dependencies": {
+    "fflate": "^0.8.3",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

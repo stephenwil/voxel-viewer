@@ -1,0 +1,11 @@
+; nozzle_diameter = 0.4
+G90
+M83
+;LAYER_CHANGE
+;Z:0.2
+;HEIGHT:0.2
+;TYPE:Outer wall
+;WIDTH:0.42
+G0 X0 Y0 F6000
+G1 X10 Y0 E0.4 F1200
+G2 X0 Y0 I-5 J0 E0.5

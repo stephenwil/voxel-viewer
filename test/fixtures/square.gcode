@@ -1,0 +1,49 @@
+; HEADER_BLOCK_START
+; estimated printing time (normal mode) = 0d 0h 1m 0s
+; HEADER_BLOCK_END
+; filament_colour = #FF0000;#00FF00
+; nozzle_diameter = 0.4
+; layer_height = 0.2
+; initial_layer_print_height = 0.2
+; printer_model = Test Printer
+G28
+G90
+M83
+T0
+G1 X50 Y50 E5 F600 ; purge in start gcode, dropped
+;LAYER_CHANGE
+;Z:0.2
+;HEIGHT:0.2
+G1 Z0.2 F600
+;TYPE:Outer wall
+;WIDTH:0.42
+G0 X0 Y0 F6000
+G1 X10 Y0 E0.4 F1200
+G1 X10 Y10 E0.4 F1200
+G1 X0 Y10 E0.4 F1200
+G1 X0 Y0 E0.4 F1200
+G1 E-0.8 F2400
+G0 X2 Y5 F6000
+G1 E0.8 F2400
+;TYPE:Sparse infill
+;WIDTH:0.45
+G1 X8 Y5 E0.25 F1200
+M73 P50 R0
+;LAYER_CHANGE
+;Z:0.4
+;HEIGHT:0.2
+G1 Z0.4 F600
+;TYPE:Outer wall
+;WIDTH:0.42
+G0 X0 Y0 F6000
+G1 X10 Y0 E0.4 F1200
+G1 X10 Y10 E0.4 F1200
+G1 X0 Y10 E0.4 F1200
+G1 X0 Y0 E0.4 F1200
+G1 E-0.8 F2400
+G0 X2 Y5 F6000
+G1 E0.8 F2400
+;TYPE:Sparse infill
+;WIDTH:0.45
+G1 X8 Y5 E0.25 F1200
+M73 P100 R0

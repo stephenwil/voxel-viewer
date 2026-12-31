@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voxel Viewer</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+  <aside>
+    <header>
+      <img class="brand-logo" src="./voxel-viewer-logo.svg" alt="Voxel Viewer">
+      <p class="lede">Any print as voxels: each block is the smallest brick of plastic the printer lays down.</p>
+    </header>
+
+    <section aria-labelledby="h-open">
+      <h2 id="h-open">Model</h2>
+      <div class="row">
+        <label class="button primary" for="file-input">Open model…</label>
+        <input id="file-input" type="file" accept=".stl,.obj,.3mf,.gcode,.gco" hidden>
+        <button id="btn-demo" type="button">Demo</button>
+      </div>
+      <p class="small muted" id="model-status" style="margin:8px 0 0">STL, OBJ, 3MF or sliced G-code. You can also drop a file on the view.</p>
+      <p class="message small" id="message" role="alert"></p>
+    </section>
+
+    <section aria-labelledby="h-size">
+      <h2 id="h-size">Voxel size</h2>
+      <p class="gcode-only small muted" style="margin:0">Voxel size comes from the G-code: one nozzle wide, layers as sliced.</p>
+      <div class="model-only">
+      <div class="modes" role="radiogroup" aria-label="Voxel size source">
+        <label><input type="radio" name="size-mode" value="file" id="mode-file"> File</label>
+        <label><input type="radio" name="size-mode" value="nozzle" id="mode-nozzle" checked> Nozzle</label>
+        <label><input type="radio" name="size-mode" value="custom" id="mode-custom"> Custom</label>
+      </div>
+
+      <div id="panel-file" class="small"></div>
+
+      <div id="panel-nozzle">
+        <div class="chips" role="group" aria-label="Nozzle size">
+          <button type="button" data-nozzle="0.25">0.25</button>
+          <button type="button" data-nozzle="0.4">0.40</button>
+          <button type="button" data-nozzle="0.6">0.60</button>
+          <button type="button" data-nozzle="0.8">0.80</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div class="grow">
+            <div class="slider-label"><label for="layer-height">Layer height</label><span class="mono" id="layer-height-label"></span></div>
+            <input id="layer-height" type="range" step="0.01">
+          </div>
+        </div>
+      </div>
+
+      <div id="panel-custom">
+        <div class="row">
+          <label class="grow" for="custom-width">Width (mm)</label>
+          <input id="custom-width" type="number" min="0.05" max="10" step="0.01" value="0.4">
+        </div>
+        <div class="row">
+          <label class="grow" for="custom-layer">Layer height (mm)</label>
+          <input id="custom-layer" type="number" min="0.02" max="5" step="0.01" value="0.2">
+        </div>
+        <div class="row">
+          <label class="grow" for="custom-first">First layer (mm)</label>
+          <input id="custom-first" type="number" min="0.02" max="5" step="0.01" value="0.2">
+        </div>
+      </div>
+
+      <p class="small mono" id="size-estimate" style="margin:10px 0 8px"></p>
+      <div class="row">
+        <button id="btn-apply" class="primary" type="button">Apply</button>
+        <span class="small muted" id="line-width-info"></span>
+      </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-layers">
+      <h2 id="h-layers">Layers</h2>
+      <div class="slider-label"><label for="from-slider">From</label><span class="mono" id="from-label">–</span></div>
+      <input id="from-slider" type="range" min="1" max="1" value="1" step="1">
+      <div class="slider-label" style="margin-top:6px"><label for="to-slider">To</label><span class="mono" id="to-label">–</span></div>
+      <input id="to-slider" type="range" min="1" max="1" value="1" step="1">
+      <div class="row" style="margin-top:8px">
+        <button id="btn-one-layer" type="button" aria-pressed="false">One layer</button>
+        <button id="btn-play" type="button">▶ Play</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button id="btn-layer-marker" type="button" aria-pressed="false" title="Outline the top shown layer and label its number and thickness">Layer marker</button>
+      </div>
+      <div class="slider-label" style="margin-top:8px"><label for="speed-slider">Build speed</label><span class="mono" id="speed-label">4 layers/s</span></div>
+      <input id="speed-slider" type="range" min="1" max="20" value="4" step="1">
+      <div class="slider-label" style="margin-top:8px"><label for="explode-slider">Layer spacing</label><span class="mono" id="explode-label">0.00 mm</span></div>
+      <input id="explode-slider" type="range" min="0" max="3" value="0" step="0.05">
+      <div class="row" style="margin-top:10px">
+        <button id="btn-reset-view" type="button">Reset view</button>
+        <button id="btn-face-up" type="button" aria-pressed="false" title="Turn the model over so the side printed on the bed is on top: for face-down prints">Show face up</button>
+      </div>
+    </section>
+
+    <section class="gcode-only" aria-labelledby="h-path">
+      <h2 id="h-path">Print path</h2>
+      <div class="modes" role="radiogroup" aria-label="Colour by">
+        <label><input type="radio" name="color-by" value="filament" checked> Filament</label>
+        <label><input type="radio" name="color-by" value="feature"> Feature</label>
+        <label><input type="radio" name="color-by" value="order"> Order</label>
+      </div>
+      <p class="small muted" style="margin:0 0 8px">Order runs dark blue (first) to yellow (last) within each layer.</p>
+      <label class="small" style="display:flex;gap:6px;align-items:center;margin:0 0 8px"><input type="checkbox" id="show-path"> Show path (travel dashed)</label>
+      <label class="small" style="display:flex;gap:6px;align-items:center;margin:0 0 2px"><input type="checkbox" id="show-compare"> Show model as ghost</label>
+      <p class="small muted" id="compare-hint" style="margin:0 0 8px">Open the model first, then its G-code.</p>
+      <label for="move-slider" class="small">Print order</label>
+      <input id="move-slider" type="range" min="0" max="1" value="1" step="1">
+      <div class="small mono" id="move-label" style="margin:2px 0 4px">–</div>
+      <p class="small muted" style="margin:0 0 8px">Drag to any move, or press Play above to watch the nozzle's order through the layer range.</p>
+      <div class="small muted" style="margin:8px 0 4px">Features</div>
+      <div id="feature-legend" class="small"></div>
+    </section>
+
+    <section aria-labelledby="h-cut">
+      <h2 id="h-cut">Cut</h2>
+      <div class="modes" role="radiogroup" aria-label="Cut direction">
+        <label><input type="radio" name="cut-axis" value="off" checked> Off</label>
+        <label><input type="radio" name="cut-axis" value="x"> Along X</label>
+        <label><input type="radio" name="cut-axis" value="y"> Along Y</label>
+      </div>
+      <div class="slider-label"><label for="cut-slider">Position</label><span class="mono" id="cut-label">–</span></div>
+      <input id="cut-slider" type="range" min="0" max="1" value="0" step="1" disabled>
+      <div class="row" style="margin-top:8px">
+        <button id="btn-flip" type="button" disabled>Flip</button>
+        <span class="small muted" id="cut-side"></span>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-hidden">
+      <h2 id="h-hidden">Hidden voxels</h2>
+      <div class="modes two" role="radiogroup" aria-label="Hidden voxels">
+        <label><input type="radio" name="hidden-mode" value="gone" checked> Gone</label>
+        <label><input type="radio" name="hidden-mode" value="ghost"> Ghost</label>
+      </div>
+      <p class="small muted" style="margin:0">What happens to voxels the layer range, cut or colour filter hides.</p>
+    </section>
+
+    <section aria-labelledby="h-inspect">
+      <h2 id="h-inspect">Voxel</h2>
+      <div id="inspector" class="small muted">Click a voxel to inspect it.</div>
+    </section>
+
+    <section aria-labelledby="h-legend">
+      <h2 id="h-legend">Filaments</h2>
+      <div id="legend" class="small muted">No model yet.</div>
+    </section>
+
+    <section aria-labelledby="h-info">
+      <h2 id="h-info">Model</h2>
+      <dl class="kv small" id="info"><dt>Model</dt><dd>–</dd></dl>
+    </section>
+  </aside>
+
+  <main id="viewport">
+    <canvas id="canvas" aria-label="3D voxel view"></canvas>
+    <div class="overlay" id="progress" hidden>
+      <div class="overlay-card">
+        <div id="progress-text">Building voxels…</div>
+        <div class="bar"><div id="progress-bar"></div></div>
+        <button id="btn-cancel" type="button">Cancel</button>
+      </div>
+    </div>
+    <div class="overlay" id="drop-overlay" hidden><div class="overlay-card">Drop to open</div></div>
+    <div id="layer-badge" class="layer-badge" hidden></div>
+    <div class="hint">Drag to orbit · right-drag to pan · scroll to zoom</div>
+  </main>
+</body>
+</html>
